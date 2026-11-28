@@ -430,12 +430,6 @@ html[data-theme="dark"] .reelband{background:radial-gradient(60% 70% at 8% 100%,
 html[data-theme="dark"] .rtilt{opacity:.5}
 html[data-theme="dark"] .rc{filter:grayscale(1) sepia(1) hue-rotate(178deg) saturate(2.2) brightness(.5) contrast(1.05)!important;border-color:rgba(96,165,250,.2);box-shadow:inset 0 1px 0 rgba(147,197,253,.12)}
 html[data-theme="dark"] .rc i{background:rgba(37,99,235,.28);border-color:rgba(147,197,253,.4)}
-/* portrait framed as a card */
-.herobg{-webkit-mask-image:none!important;mask-image:none!important;top:96px;height:calc(100% - 150px);right:clamp(16px,3.2vw,56px);border-radius:30px;overflow:hidden;border:1px solid rgba(147,197,253,.28);box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 6px rgba(59,130,246,.07),0 0 70px rgba(59,130,246,.28)}
-html[data-theme="dark"] .herobg{box-shadow:0 30px 80px rgba(0,0,0,.9),0 0 0 6px rgba(59,130,246,.08),0 0 60px rgba(59,130,246,.3)}
-.herobg::after{background:linear-gradient(90deg,rgba(2,8,23,.35),transparent 40%)!important}
-@media(max-width:900px){section.hero{padding-top:calc(96px + (100vw - 32px)*1.3325 + 28px)}.herobg{left:16px;right:16px;width:auto;top:92px;height:auto;aspect-ratio:1792/2388;border-radius:24px}}
-
 /* video quality selector (lightbox only) */
 .lb .box{position:relative;overflow:visible}
 .lb video{inset:0;width:100%;height:100%;object-fit:contain}
@@ -463,6 +457,17 @@ html[data-theme="dark"] .herobg{box-shadow:0 30px 80px rgba(0,0,0,.9),0 0 0 6px 
 html[data-theme] .slide.on{box-shadow:0 0 0 1px rgba(147,197,253,.35),0 0 70px 6px rgba(59,130,246,.5),0 0 160px 20px rgba(37,99,235,.32)}
 .lb .box{box-shadow:0 0 80px 4px rgba(59,130,246,.5),0 0 180px 20px rgba(37,99,235,.3)!important;animation:vglow 3.2s ease-in-out infinite alternate}
 @keyframes vglow{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+
+
+/* v2b: portrait blended into the page with a soft glow behind it (no hard frame) */
+section.hero::before{content:"";position:absolute;top:4%;right:0;width:min(58%,840px);height:92%;z-index:0;pointer-events:none;background:radial-gradient(52% 55% at 34% 46%,rgba(59,130,246,.55),rgba(37,99,235,.22) 52%,transparent 74%);filter:blur(34px)}
+html[data-theme] .herobg::after{background:linear-gradient(90deg,rgba(2,8,23,.5),transparent 55%),radial-gradient(85% 62% at 70% 40%,rgba(59,130,246,.36),rgba(37,99,235,.12) 55%,transparent 76%)}
+@media(max-width:900px){section.hero::before{top:0;left:-18%;right:-18%;width:auto;height:min(125vw,660px);background:radial-gradient(60% 55% at 50% 40%,rgba(59,130,246,.55),rgba(37,99,235,.2) 52%,transparent 74%)}html[data-theme] .herobg::after{background:linear-gradient(180deg,transparent 40%,rgba(2,8,23,.55)),radial-gradient(95% 58% at 50% 30%,rgba(59,130,246,.38),rgba(37,99,235,.12) 55%,transparent 78%)}}
+
+/* v2: no white edges around playing videos */
+.slide{border-color:rgba(147,197,253,.3)}
+.lb .box{padding:0;border:0;border-radius:22px;overflow:hidden;height:min(86vh,820px,calc(92vw*16/9))}
+
 </style>
 </head>
 <body>
@@ -551,7 +556,7 @@ const DESK=()=>matchMedia("(hover:hover) and (pointer:fine)").matches;
 /* poster: uses v.poster if set, else a Cloudinary frame made from the same video URL (video URLs unchanged) */
 function posterOf(v){if(v.poster)return v.poster;const m=v.src&&v.src.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/)(.+)\.[a-z0-9]+$/i);return m?m[1]+"so_0,w_600,q_auto/"+m[2]+".jpg":""}
 const slides=VIDEOS.map((v,k)=>{const s=document.createElement("div");s.className="slide glass";
- s.innerHTML=(v.src?`<video src="${v.src}" ${posterOf(v)?`poster="${posterOf(v)}"`:""} muted loop playsinline preload="none" disablepictureinpicture controlslist="nodownload noremoteplayback" oncontextmenu="return false"></video>`:v.kin?`<iframe src="https://kinescope.io/embed/${v.kin}" loading="lazy" tabindex="-1" title="${v.title}" style="position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none"></iframe>`:`<div class="poster" style="--h:${v.yt?"0deg":v.h};background-image:${v.poster?`url(${v.poster})`:v.yt?`url(https://img.youtube.com/vi/${v.yt}/hqdefault.jpg)`:"var(--bg2)"}"></div>`)+`<div class="cap glass"><div><h3>${v.title}</h3><small>${v.tag}</small></div><span class="play"></span></div>`;
+ s.innerHTML=(v.src?`<video src="${v.src}" ${posterOf(v)?`poster="${posterOf(v)}"`:""} muted loop playsinline preload="none" disablepictureinpicture controlslist="nodownload noremoteplayback" oncontextmenu="return false"></video>`:v.kin?`<iframe src="https://kinescope.io/embed/${v.kin}?background=1" loading="lazy" tabindex="-1" title="${v.title}" style="position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none"></iframe>`:`<div class="poster" style="--h:${v.yt?"0deg":v.h};background-image:${v.poster?`url(${v.poster})`:v.yt?`url(https://img.youtube.com/vi/${v.yt}/hqdefault.jpg)`:"var(--bg2)"}"></div>`)+`<div class="cap glass"><div><h3>${v.title}</h3><small>${v.tag}</small></div><span class="play"></span></div>`;
  s.onclick=()=>{if(moved)return;go(k);openLb(v)};stage.appendChild(s);return s});
 $("#dots").innerHTML=VIDEOS.map((_,k)=>`<button aria-label="Video ${k+1}"></button>`).join("");
 const dots=[...$("#dots").children];dots.forEach((d,k)=>d.onclick=()=>go(k));
